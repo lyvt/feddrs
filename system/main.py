@@ -8,11 +8,7 @@ try:
     import torch
     from sklearn import metrics
 except ImportError as e:
-    print(f"\n❌ ERROR: Missing required package: {e}")
-    print("\nPlease install required packages:")
-    print("  pip3 install -r requirements.txt")
-    print("\nOr install manually:")
-    print("  pip3 install torch numpy scikit-learn pandas")
+    print(f"Missing package: {e}. Install with: pip3 install -r requirements.txt")
     exit(1)
 
 from flcore.servers.serverAvg import FedAvg
@@ -143,40 +139,28 @@ if __name__ == "__main__":
 
     
     parser.add_argument('-ggamma', "--gppfl_gamma", type=float, default=-1.0,
-                        help="Optional fixed gamma in [0, 1] for the GPPFL "
-                             "direction-drift step. Negative => use the data-driven "
-                             "gamma_i computed from Eq. (15). Paper reports rows for "
-                             "gamma=0.3, 0.6, 1.0.")
+                        help="GPPFL gamma in [0, 1]; negative = data-driven gamma_i.")
     parser.add_argument('-ghist', "--gppfl_use_history", type=int, default=1,
-                        help="Whether to include historical gradients of recently "
-                             "absent clients when solving the QP (Sec. 3.2.2). "
-                             "1=on (default, paper setting), 0=off.")
+                        help="GPPFL: use gradients of absent clients in the QP (1/0).")
     parser.add_argument('-dmode', "--drift_mode", type=str, default="full",
                         choices=["uniform", "temporal", "consensus", "classcond", "full", "anchored"],
-                        help="FedDRS drift channel combination. "
-                             "'uniform'=no mechanism, 'temporal'=Channel T only (control), "
-                             "'consensus'=Channel G only, 'classcond'=Channels A+C, "
-                             "'full'=all channels (default).")
+                        help="FedDRS drift score.")
     parser.add_argument('-dtau', "--drift_tau", type=float, default=1.0,
-                        help="Softmax temperature for FedDRS aggregation weights. "
-                             "Sweep {0.25, 0.5, 1, 2, 4}. Lower = sharper exclusion.")
+                        help="FedDRS softmax temperature tau.")
     parser.add_argument('-dmcc', "--min_class_count", type=int, default=5,
-                        help="Minimum samples per class to include a centroid in S_k.")
+                        help="Minimum samples per class for a centroid.")
     parser.add_argument('-dmcp', "--min_clients_per_class", type=int, default=3,
-                        help="Minimum clients reporting a class to form a consensus (Channel C).")
+                        help="Minimum clients per class for the class consensus.")
     parser.add_argument('-dwf', "--weight_floor", type=float, default=0.0,
-                        help="Optional floor on beta_k (0 = disabled). Prevents total exclusion.")
+                        help="Lower bound on the aggregation weights (0 = none).")
     parser.add_argument('-ddist', "--distance", type=str, default="cosine",
                         choices=["euclidean", "cosine"],
-                        help="Distance function for centroid comparisons. "
-                             "Use 'cosine' for high-dimensional latents.")
+                        help="Centroid distance.")
     parser.add_argument('-dcagg', "--channel_C_aggregate", type=str, default="mean",
                         choices=["mean", "max"],
-                        help="Aggregation across classes for Channel C. "
-                             "'max' is more sensitive but noisier.")
+                        help="Aggregation over classes for the class score.")
     parser.add_argument('-dfreeze', "--freeze_encoder_for_predictor", type=int, default=1,
-                        help="1 (default): freeze encoder during predictor training (Stage 2). "
-                             "0: ablation — allow gradients through encoder (breaks guarantee).")
+                        help="Freeze the encoder when training the predictor (1/0).")
 
     args = parser.parse_args()
     args.freeze_encoder_for_predictor = bool(args.freeze_encoder_for_predictor)

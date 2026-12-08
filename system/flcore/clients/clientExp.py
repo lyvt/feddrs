@@ -90,12 +90,8 @@ class AttackMixin:
                         if not self._injector.setup(self._benign_X, self._attack_X):
                             self._injector_disabled = True
                     elif not getattr(self, '_injector_skip_warned', False):
-                        print(f"[AttackMixin] client {self.id}: only "
-                              f"{len(self._benign_X)} local benign row(s) at "
-                              f"round {round_num}, skipping px_inject setup "
-                              f"(will retry once >=2 benign rows are available "
-                              f"— not expected to change across rounds since "
-                              f"the local partition is fixed).")
+                        print(f"[AttackMixin] client {self.id}: "
+                              f"{len(self._benign_X)} benign row(s), px_inject skipped.")
                         self._injector_skip_warned = True
                 if self._injector.is_ready:
                     X, Y = self._injector.inject(X, Y)
