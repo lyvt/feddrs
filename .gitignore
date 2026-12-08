@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.DS_Store
+results-*/
+dataset/*/
+!dataset/utils/
+!dataset/toniot/
+!dataset/toniot_binary/
+dataset/toniot/*
+!dataset/toniot/generate_toniot.py
+dataset/toniot_binary/*
+!dataset/toniot_binary/make_binary.py
+*.npz
+*.csv
+*.pdf
+*.pkl
